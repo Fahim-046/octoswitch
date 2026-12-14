@@ -171,6 +171,18 @@ final class AppState: ObservableObject {
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
+    /// Re-creates each token's Keychain item so only this build of OctoSwitch can read it.
+    func resaveTokens() {
+        guard let keychain = vault as? KeychainTokenVault else { return }
+        var failures: [String] = []
+        for account in config.accounts {
+            do { try keychain.resave(for: account.id) } catch { failures.append(account.login) }
+        }
+        statusMessage = failures.isEmpty
+            ? "Re-saved \(config.accounts.count) token(s) in the Keychain"
+            : "Couldn't re-save: \(failures.joined(separator: ", "))"
+    }
+
     var gitconfigPath: String { installer.gitconfigURL.path }
 
     // MARK: Internals

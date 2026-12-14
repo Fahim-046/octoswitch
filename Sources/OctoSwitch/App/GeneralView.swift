@@ -42,6 +42,22 @@ struct GeneralView: View {
                           subtitle: "Keep OctoSwitch in your menu bar after restarts.",
                           systemImage: "power.circle.fill",
                           isOn: Binding(get: { state.launchAtLogin }, set: { state.setLaunchAtLogin($0) }))
+                Divider()
+                HStack(spacing: 12) {
+                    Image(systemName: "key.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(Theme.brandGradient, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Repair Keychain access")
+                        Text("Re-saves your tokens so only this build of OctoSwitch can read them. Use it after changing the signing certificate.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Re-save Tokens") { state.resaveTokens() }
+                        .disabled(state.config.accounts.isEmpty)
+                }
             }
             .card()
 

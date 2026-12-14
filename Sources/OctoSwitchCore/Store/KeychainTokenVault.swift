@@ -28,18 +28,25 @@ public struct KeychainTokenVault: TokenVault {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Deletes any existing item and adds a new one, rather than updating in place. A new item's
+    /// access list trusts only the app creating it, so apps that were allowed before (such as
+    /// builds signed with an older certificate) are dropped.
     public func save(token: String, for accountID: UUID) throws {
-        let data = Data(token.utf8)
-        let status = SecItemUpdate(query(accountID) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var q = query(accountID)
-            q[kSecValueData as String] = data
-            q[kSecAttrLabel as String] = "OctoSwitch"
-            let addStatus = SecItemAdd(q as CFDictionary, nil)
-            guard addStatus == errSecSuccess else { throw KeychainError(status: addStatus) }
-        } else if status != errSecSuccess {
-            throw KeychainError(status: status)
-        }
+        try deleteToken(for: accountID)
+        var q = query(accountID)
+        q[kSecValueData as String] = Data(token.utf8)
+        q[kSecAttrLabel as String] = "OctoSwitch"
+        let status = SecItemAdd(q as CFDictionary, nil)
+        guard status == errSecSuccess else { throw KeychainError(status: status) }
+    }
+
+    /// Re-saves an existing token so its access list trusts only the current build of the app.
+    /// Returns false if there is no token for this account.
+    @discardableResult
+    public func resave(for accountID: UUID) throws -> Bool {
+        guard let token = token(for: accountID) else { return false }
+        try save(token: token, for: accountID)
+        return true
     }
 
     public func deleteToken(for accountID: UUID) throws {
