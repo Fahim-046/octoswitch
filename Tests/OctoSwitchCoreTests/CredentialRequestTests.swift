@@ -1,5 +1,5 @@
 import Testing
-@testable import GHTMCore
+@testable import OctoSwitchCore
 
 @Suite struct CredentialRequestTests {
     @Test func parsesKeyValueLines() {

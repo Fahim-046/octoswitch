@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "GHTokenManager",
+    name: "OctoSwitch",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "GHTMCore"),
-        .executableTarget(name: "GHTokenManager", dependencies: ["GHTMCore"]),
-        .testTarget(name: "GHTMCoreTests", dependencies: ["GHTMCore"]),
+        .target(name: "OctoSwitchCore"),
+        .executableTarget(name: "OctoSwitch", dependencies: ["OctoSwitchCore"]),
+        .testTarget(name: "OctoSwitchCoreTests", dependencies: ["OctoSwitchCore"]),
     ]
 )

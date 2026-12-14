@@ -5,7 +5,10 @@ import Security
 public struct KeychainTokenVault: TokenVault {
     public let service: String
 
-    public init(service: String = "com.ghtm.GHTokenManager.token") {
+    /// Kept from the app's original name so tokens saved before the rename stay readable.
+    public static let defaultService = "com.ghtm.GHTokenManager.token"
+
+    public init(service: String = KeychainTokenVault.defaultService) {
         self.service = service
     }
 
@@ -31,7 +34,7 @@ public struct KeychainTokenVault: TokenVault {
         if status == errSecItemNotFound {
             var q = query(accountID)
             q[kSecValueData as String] = data
-            q[kSecAttrLabel as String] = "GH Token Manager"
+            q[kSecAttrLabel as String] = "OctoSwitch"
             let addStatus = SecItemAdd(q as CFDictionary, nil)
             guard addStatus == errSecSuccess else { throw KeychainError(status: addStatus) }
         } else if status != errSecSuccess {

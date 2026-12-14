@@ -1,5 +1,5 @@
 import SwiftUI
-import GHTMCore
+import OctoSwitchCore
 
 struct AccountsView: View {
     @EnvironmentObject var state: AppState

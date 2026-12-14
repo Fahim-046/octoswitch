@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import GHTMCore
+import OctoSwitchCore
 import ServiceManagement
 import UserNotifications
 
@@ -23,6 +23,7 @@ final class AppState: ObservableObject {
 
     init() {
         installer = GitConfigInstaller(helperExecutable: Bundle.main.executablePath ?? CommandLine.arguments[0])
+        store.migrate()
         config = store.load()
         integrationInstalled = installer.isInstalled
         if integrationInstalled { try? installer.apply(config: config) } // refresh helper path if the app moved
@@ -201,7 +202,7 @@ final class AppState: ObservableObject {
         for account in config.accounts where account.expiresSoon() || account.isExpired() {
             let content = UNMutableNotificationContent()
             content.title = account.isExpired() ? "GitHub token expired" : "GitHub token expires soon"
-            content.body = "\(account.login): replace the token in GH Token Manager."
+            content.body = "\(account.login): replace the token in OctoSwitch."
             let request = UNNotificationRequest(identifier: "expiry-\(account.id)", content: content, trigger: nil)
             UNUserNotificationCenter.current().add(request)
         }

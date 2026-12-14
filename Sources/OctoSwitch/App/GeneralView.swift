@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import GHTMCore
+import OctoSwitchCore
 
 struct GeneralView: View {
     @EnvironmentObject var state: AppState
@@ -14,7 +14,7 @@ struct GeneralView: View {
                     Text(state.integrationInstalled ? "Installed in \(state.gitconfigPath)" : "Not installed")
                         .foregroundStyle(state.integrationInstalled ? Color.green : Color.red)
                 }
-                Text("Registers this app as git's credential helper for https://github.com and manages user.name/email. Only a marked block at the end of ~/.gitconfig is touched; a backup is saved as ~/.gitconfig.ghtm-backup.")
+                Text("Registers this app as git's credential helper for https://github.com and manages user.name/email. Only a marked block at the end of ~/.gitconfig is touched; a backup is saved as ~/.gitconfig.octoswitch-backup.")
                     .font(.caption).foregroundStyle(.secondary)
                 HStack {
                     Button(state.integrationInstalled ? "Reinstall" : "Install") { state.installIntegration() }

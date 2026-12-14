@@ -1,5 +1,5 @@
 import SwiftUI
-import GHTMCore
+import OctoSwitchCore
 
 struct MenuBarView: View {
     @EnvironmentObject var state: AppState
@@ -32,7 +32,7 @@ struct MenuBarView: View {
         Divider()
         Button("Settings…") { showSettings() }
             .keyboardShortcut(",")
-        Button("Quit GH Token Manager") { NSApplication.shared.terminate(nil) }
+        Button("Quit OctoSwitch") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 

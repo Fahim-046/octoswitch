@@ -14,7 +14,7 @@ public struct GitHubClient: Sendable {
         var request = URLRequest(url: apiBase.appendingPathComponent("user"))
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("GHTokenManager", forHTTPHeaderField: "User-Agent")
+        request.setValue("OctoSwitch", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw GitHubClientError.malformedResponse }
         var headers: [String: String] = [:]

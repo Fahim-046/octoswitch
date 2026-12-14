@@ -1,11 +1,12 @@
 import Foundation
-import GHTMCore
+import OctoSwitchCore
 
 /// Entry point for git's credential helper protocol (no UI, no AppKit).
 enum CredentialCommand {
     static func run(action: String) -> Int32 {
         let input = String(data: FileHandle.standardInput.readDataToEndOfFile(), encoding: .utf8) ?? ""
         let store = ConfigStore()
+        store.migrate()
         var config = store.load()
         let handler = CredentialHandler(vault: KeychainTokenVault())
         let cwd = FileManager.default.currentDirectoryPath

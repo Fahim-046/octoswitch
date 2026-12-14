@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GHTMCore
+@testable import OctoSwitchCore
 
 @Suite struct GitConfigInstallerTests {
     let home: URL
@@ -9,9 +9,9 @@ import Testing
     let work = Account(login: "me-work", name: "Me Work", email: "me@work.com")
 
     init() throws {
-        home = FileManager.default.temporaryDirectory.appendingPathComponent("ghtm-\(UUID().uuidString)")
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("octoswitch-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
-        installer = GitConfigInstaller(homeDirectory: home, helperExecutable: "/Applications/GH Token Manager.app/Contents/MacOS/GHTokenManager")
+        installer = GitConfigInstaller(homeDirectory: home, helperExecutable: "/Applications/OctoSwitch.app/Contents/MacOS/OctoSwitch")
     }
 
     var gitconfig: URL { home.appendingPathComponent(".gitconfig") }
@@ -26,10 +26,10 @@ import Testing
         try installer.apply(config: config())
         let text = try read(gitconfig)
         #expect(text.hasPrefix("[core]\n\tautocrlf = input\n"))
-        #expect(text.contains("# >>> ghtm >>>"))
-        #expect(text.contains("helper = \"!'/Applications/GH Token Manager.app/Contents/MacOS/GHTokenManager' credential\""))
+        #expect(text.contains("# >>> octoswitch >>>"))
+        #expect(text.contains("helper = \"!'/Applications/OctoSwitch.app/Contents/MacOS/OctoSwitch' credential\""))
         #expect(text.contains("useHttpPath = true"))
-        #expect(FileManager.default.fileExists(atPath: home.appendingPathComponent(".gitconfig.ghtm-backup").path))
+        #expect(FileManager.default.fileExists(atPath: home.appendingPathComponent(".gitconfig.octoswitch-backup").path))
     }
 
     @Test func applyIsIdempotent() throws {
@@ -37,7 +37,7 @@ import Testing
         let first = try read(gitconfig)
         try installer.apply(config: config())
         #expect(try read(gitconfig) == first)
-        #expect(first.components(separatedBy: "# >>> ghtm >>>").count == 2)
+        #expect(first.components(separatedBy: "# >>> octoswitch >>>").count == 2)
     }
 
     @Test func writesActiveIdentityFile() throws {
@@ -86,6 +86,28 @@ import Testing
         process.waitUntilExit()
         let out = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         #expect(process.terminationStatus == 0)
-        #expect(out == "\n!'/Applications/GH Token Manager.app/Contents/MacOS/GHTokenManager' credential\n")
+        #expect(out == "\n!'/Applications/OctoSwitch.app/Contents/MacOS/OctoSwitch' credential\n")
+    }
+
+    @Test func applyReplacesLegacyGhtmBlockAndDirectory() throws {
+        let legacyDir = home.appendingPathComponent(".config/ghtm")
+        try FileManager.default.createDirectory(at: legacyDir, withIntermediateDirectories: true)
+        try "[user]\n\tname = Original\n# >>> ghtm >>>\n[include]\n\tpath = old\n# <<< ghtm <<<\n"
+            .write(to: gitconfig, atomically: true, encoding: .utf8)
+        try "old backup".write(to: home.appendingPathComponent(".gitconfig.ghtm-backup"), atomically: true, encoding: .utf8)
+        #expect(installer.isInstalled)
+        try installer.apply(config: config())
+        let text = try read(gitconfig)
+        #expect(!text.contains("ghtm"))
+        #expect(text.hasPrefix("[user]\n\tname = Original\n# >>> octoswitch >>>"))
+        #expect(!FileManager.default.fileExists(atPath: legacyDir.path))
+        // The pre-OctoSwitch backup is kept, renamed, rather than overwritten by a backup that contains a block.
+        #expect(try read(installer.backupURL) == "old backup")
+    }
+
+    @Test func uninstallAlsoRemovesLegacyBlock() throws {
+        try "[core]\n\tx = 1\n# >>> ghtm >>>\n[include]\n# <<< ghtm <<<\n".write(to: gitconfig, atomically: true, encoding: .utf8)
+        try installer.uninstall()
+        #expect(try read(gitconfig) == "[core]\n\tx = 1\n")
     }
 }

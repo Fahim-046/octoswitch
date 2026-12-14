@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GHTMCore
+@testable import OctoSwitchCore
 
 @Suite struct AccountResolverTests {
     let personal = Account(login: "me", name: "Me", email: "me@x.com")

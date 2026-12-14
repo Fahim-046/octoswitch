@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GHTMCore
+@testable import OctoSwitchCore
 
 @Suite struct GitHubClientTests {
     @Test func parsesUserAndHeaders() throws {

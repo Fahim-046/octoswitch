@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import GHTMCore
+import OctoSwitchCore
 
 struct RulesView: View {
     @EnvironmentObject var state: AppState

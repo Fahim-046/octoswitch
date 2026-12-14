@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct GHTMApp: App {
+struct OctoSwitchApp: App {
     @StateObject private var state = AppState()
 
     var body: some Scene {
@@ -11,7 +11,7 @@ struct GHTMApp: App {
         }
         .menuBarExtraStyle(.menu)
 
-        Window("GH Token Manager", id: AppState.settingsWindowID) {
+        Window("OctoSwitch", id: AppState.settingsWindowID) {
             SettingsView().environmentObject(state)
         }
         .windowResizability(.contentSize)

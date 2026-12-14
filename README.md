@@ -1,4 +1,4 @@
-# GH Token Manager
+# 🐙 OctoSwitch
 
 A macOS menu bar app for switching between GitHub accounts that use personal access tokens (PATs).
 
@@ -9,16 +9,16 @@ A macOS menu bar app for switching between GitHub accounts that use personal acc
   - **Folder rule**: `~/work` → `me-work` (the longest matching folder wins)
   - **Owner rule**: `github.com/acme-corp/*` → `me-work`
   - Order of precedence: folder rule, then owner rule, then the active account.
-- **Commit identity**: `user.name` and `user.email` follow the same account (via `include`/`includeIf` files in `~/.config/ghtm`).
+- **Commit identity**: `user.name` and `user.email` follow the same account (via `include`/`includeIf` files in `~/.config/octoswitch`).
 - **gh CLI sync** (optional): switching the active account also runs `gh auth switch`.
 - Warns about expired or soon-to-expire tokens, and flags tokens GitHub rejects.
 
 ## Build & install
 
 ```bash
-swift test                       # 28 unit tests for the core logic
-./scripts/bundle.sh --install    # builds build/GH Token Manager.app and copies it to /Applications
-open "/Applications/GH Token Manager.app"
+swift test                       # 31 unit tests for the core logic
+./scripts/bundle.sh --install    # builds build/OctoSwitch.app and copies it to /Applications
+open /Applications/OctoSwitch.app
 ```
 
 Requires macOS 14+ and Xcode (Swift 6).
@@ -31,21 +31,21 @@ Requires macOS 14+ and Xcode (Swift 6).
 
 ## What it changes in `~/.gitconfig`
 
-It appends one marked block. Everything outside the block stays as it is, and a backup is saved once as `~/.gitconfig.ghtm-backup`:
+It appends one marked block. Everything outside the block stays as it is, and a backup is saved once as `~/.gitconfig.octoswitch-backup`:
 
 ```ini
-# >>> ghtm >>>
+# >>> octoswitch >>>
 [credential "https://github.com"]
 	helper =
-	helper = "!'/Applications/GH Token Manager.app/Contents/MacOS/GHTokenManager' credential"
+	helper = "!'/Applications/OctoSwitch.app/Contents/MacOS/OctoSwitch' credential"
 	useHttpPath = true
 [include]
-	path = ~/.config/ghtm/active.gitconfig
+	path = ~/.config/octoswitch/active.gitconfig
 [includeIf "hasconfig:remote.*.url:https://github.com/acme-corp/**"]
-	path = ~/.config/ghtm/rules/<id>.gitconfig
+	path = ~/.config/octoswitch/rules/<id>.gitconfig
 [includeIf "gitdir:/Users/you/work/"]
-	path = ~/.config/ghtm/rules/<id>.gitconfig
-# <<< ghtm <<<
+	path = ~/.config/octoswitch/rules/<id>.gitconfig
+# <<< octoswitch <<<
 ```
 
 The empty `helper =` resets any earlier github.com helpers (such as `gh auth git-credential` or `osxkeychain`) so they don't fight over credentials. **Uninstall** removes only this block.
@@ -55,7 +55,7 @@ The empty `helper =` resets any earlier github.com helpers (such as `gh auth git
 ```bash
 # Which credential would git get here?
 printf 'protocol=https\nhost=github.com\npath=acme-corp/repo.git\n\n' | \
-  "/Applications/GH Token Manager.app/Contents/MacOS/GHTokenManager" credential get
+  "/Applications/OctoSwitch.app/Contents/MacOS/OctoSwitch" credential get
 
 GIT_TRACE=1 git ls-remote https://github.com/OWNER/REPO   # shows the helper being called
 git config user.email                                    # identity in the current repo
@@ -65,14 +65,15 @@ git config user.email                                    # identity in the curre
 
 - The app is ad-hoc signed. After you **rebuild** it, macOS may ask once for Keychain access to existing tokens. Choose **Always Allow**.
 - Owner rules for `user.name`/`user.email` use git's `hasconfig:remote.*.url`, which needs git 2.36 or later.
-- Settings are stored in `~/Library/Application Support/GHTokenManager/config.json` (this file holds no tokens).
+- Upgrading from the earlier "GH Token Manager" build: OctoSwitch picks up its settings, Keychain tokens and `~/.gitconfig` block automatically.
+- Settings are stored in `~/Library/Application Support/OctoSwitch/config.json` (this file holds no tokens).
 
 ## Layout
 
 ```
-Sources/GHTMCore/        pure logic (unit-tested): models, Keychain vault, resolver,
+Sources/OctoSwitchCore/  pure logic (unit-tested): models, Keychain vault, resolver,
                          credential protocol, ~/.gitconfig installer, GitHub API client, gh sync
-Sources/GHTokenManager/  main.swift (helper mode vs UI), SwiftUI menu bar + settings
-Tests/GHTMCoreTests/     Swift Testing suites
+Sources/OctoSwitch/      main.swift (helper mode vs UI), SwiftUI menu bar + settings
+Tests/OctoSwitchCoreTests/ Swift Testing suites
 scripts/bundle.sh        builds the .app bundle (LSUIElement, ad-hoc codesign)
 ```
