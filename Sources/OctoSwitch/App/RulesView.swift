@@ -9,47 +9,79 @@ struct RulesView: View {
     @State private var accountID: UUID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Rules override the active account. Folder rules win over owner rules; the longest matching folder wins.")
-                .font(.callout).foregroundStyle(.secondary)
-            List {
-                ForEach(state.config.rules) { rule in
-                    HStack {
-                        Image(systemName: rule.kind == .folder ? "folder" : "building.2")
-                        Text(rule.kind == .folder ? rule.pattern : "github.com/\(rule.pattern)/*")
-                        Image(systemName: "arrow.right").foregroundStyle(.secondary)
-                        Text(state.config.account(id: rule.accountID)?.login ?? "?").bold()
-                        Spacer()
-                        Button(role: .destructive) { state.removeRule(rule) } label: { Image(systemName: "trash") }
-                            .buttonStyle(.borderless)
+        VStack(alignment: .leading, spacing: 18) {
+            SectionHeader(title: "Rules", subtitle: "Route repositories to an account, overriding the active one.") { EmptyView() }
+
+            HStack(spacing: 8) {
+                precedenceStep("folder.fill", "Folder rule")
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                precedenceStep("building.2.fill", "Owner rule")
+                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                precedenceStep("person.crop.circle.fill", "Active account")
+            }
+            .font(.caption)
+
+            if state.config.rules.isEmpty {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.triangle.branch").font(.title).foregroundStyle(Theme.brandGradient)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("No rules yet").font(.headline)
+                        Text("Example: everything under ~/work uses your work account.").font(.callout).foregroundStyle(.secondary)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(state.config.rules) { rule in RuleCard(rule: rule) }
+                }
             }
-            GroupBox("New rule") {
-                HStack {
-                    Picker("", selection: $kind) {
-                        Text("Folder").tag(RuleKind.folder)
-                        Text("Owner / org").tag(RuleKind.owner)
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text("New rule").font(.headline)
+                Picker("", selection: $kind) {
+                    Label("Folder", systemImage: "folder").tag(RuleKind.folder)
+                    Label("Owner / org", systemImage: "building.2").tag(RuleKind.owner)
+                }
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        if kind == .owner { Text("github.com/").foregroundStyle(.secondary) }
+                        TextField(kind == .folder ? "~/work" : "my-company", text: $pattern).textFieldStyle(.plain)
+                        if kind == .owner { Text("/*").foregroundStyle(.secondary) }
                     }
-                    .pickerStyle(.segmented).frame(width: 170).labelsHidden()
-                    TextField(kind == .folder ? "~/work" : "my-company", text: $pattern)
-                        .textFieldStyle(.roundedBorder)
-                    if kind == .folder { Button("Choose…", action: chooseFolder) }
+                    .font(.system(.body, design: .monospaced))
+                    .padding(8)
+                    .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    if kind == .folder {
+                        Button { chooseFolder() } label: { Image(systemName: "folder.badge.plus") }.help("Choose folder…")
+                    }
+                    Image(systemName: "arrow.right").foregroundStyle(Theme.brandGradient)
                     Picker("", selection: $accountID) {
-                        Text("Account").tag(UUID?.none)
+                        Text("Choose account").tag(UUID?.none)
                         ForEach(state.config.accounts) { Text($0.login).tag(UUID?.some($0.id)) }
                     }
-                    .labelsHidden().frame(width: 140)
-                    Button("Add") {
+                    .labelsHidden().frame(width: 160)
+                    Button("Add Rule") {
                         guard let accountID else { return }
-                        state.addRule(kind: kind, pattern: pattern, accountID: accountID)
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                            state.addRule(kind: kind, pattern: pattern, accountID: accountID)
+                        }
                         pattern = ""
                     }
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(pattern.isEmpty || accountID == nil)
                 }
-                .padding(4)
             }
+            .card()
         }
+    }
+
+    private func precedenceStep(_ icon: String, _ text: String) -> some View {
+        Label(text, systemImage: icon)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Theme.accent.opacity(0.10), in: Capsule())
+            .foregroundStyle(Theme.accent)
     }
 
     private func chooseFolder() {

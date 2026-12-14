@@ -1,13 +1,13 @@
 import SwiftUI
 
+/// Menu bar item: icon plus the active login.
 struct MenuBarLabel: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        if state.hasProblem {
-            Label(state.config.activeAccount?.login ?? "GitHub", systemImage: "exclamationmark.triangle.fill")
-        } else {
-            Label(state.config.activeAccount?.login ?? "GitHub", systemImage: "person.crop.circle.badge.checkmark")
+        HStack(spacing: 4) {
+            Image(systemName: state.hasProblem ? "exclamationmark.triangle.fill" : "arrow.triangle.2.circlepath.circle.fill")
+            Text(state.config.activeAccount?.login ?? "OctoSwitch")
         }
     }
 }

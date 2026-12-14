@@ -9,7 +9,7 @@ struct OctoSwitchApp: App {
         } label: {
             MenuBarLabel().environmentObject(state)
         }
-        .menuBarExtraStyle(.menu)
+        .menuBarExtraStyle(.window)
 
         Window("OctoSwitch", id: AppState.settingsWindowID) {
             SettingsView().environmentObject(state)
